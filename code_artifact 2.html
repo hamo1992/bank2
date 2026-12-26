@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة | مبادئ التحليل الإحصائي - د/ أماني الجرواني</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Font: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .math-ltr {
+            direction: ltr;
+            display: inline-block;
+            unicode-bidi: isolate;
+        }
+        /* Smooth custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold shadow-md">
+                        8201
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold leading-tight text-slate-900 dark:text-white">
+                            مبادئ التحليل الإحصائي
+                        </h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            د/ أماني الجرواني • المحاضرة 11 (بنك الأسئلة)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Score & Actions -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+                        <span class="text-emerald-600 dark:text-emerald-400">✓ <span id="score-correct">0</span></span>
+                        <span class="text-slate-300 dark:text-slate-600">|</span>
+                        <span class="text-rose-600 dark:text-rose-400">✗ <span id="score-wrong">0</span></span>
+                        <span class="text-slate-300 dark:text-slate-600">|</span>
+                        <span class="text-slate-600 dark:text-slate-300"><span id="score-answered">0</span>/<span id="score-total">0</span></span>
+                    </div>
+
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" title="تبديل المظهر" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                        <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-3 flex items-center gap-3">
+                <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-l from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="progress-text" class="text-xs font-bold text-slate-600 dark:text-slate-400 min-w-[36px] text-left">0%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 py-6 pb-20">
+
+        <!-- Important Disclaimer from Slide 4 -->
+        <div class="mb-6 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-4 flex items-start gap-3">
+            <div class="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <div class="text-sm text-amber-900 dark:text-amber-200">
+                <strong class="font-bold">ملحوظة هامة (صفحة 4):</strong>
+                هذا الملف لا يغطي المحاضرات بنسبة 100% ويجب قراءة وسماع المحاضرات كاملة للحصول على أعلى الدرجات ولا يجب الاعتماد عليه بنسبة كاملة.
+            </div>
+        </div>
+
+        <!-- Controls Panel: Mode Switcher + Actions -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-6 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <!-- Mode Toggle -->
+            <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                <button id="mode-practice" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">
+                    وضع التدريب (تصحيح فوري)
+                </button>
+                <button id="mode-exam" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                    وضع الامتحان
+                </button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-submit-exam" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                    تسليم الامتحان وإظهار النتيجة
+                </button>
+                <button id="btn-review-mistakes" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-sm font-bold transition-colors flex items-center gap-1.5">
+                    <span>مراجعة الأخطاء</span>
+                    <span id="mistakes-badge" class="bg-rose-600 text-white text-xs px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+                <button id="btn-reset" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition-colors">
+                    إعادة تعيين
+                </button>
+            </div>
+        </div>
+
+        <!-- Exam Result Banner (Hidden by default) -->
+        <div id="exam-result-banner" class="hidden mb-6 bg-gradient-to-l from-indigo-600 to-purple-600 text-white rounded-2xl p-5 shadow-md animate-fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold mb-1">نتيجة الامتحان</h2>
+                    <p id="exam-result-summary" class="text-indigo-100 text-sm"></p>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm rounded-xl px-5 py-3 text-center">
+                    <div id="exam-result-percent" class="text-2xl font-extrabold">0%</div>
+                    <div class="text-xs text-indigo-100">النسبة المئوية</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-2 mb-6" id="filter-tabs">
+            <button data-filter="all" class="filter-tab active px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm transition-all">
+                الكل (<span id="count-all">0</span>)
+            </button>
+            <button data-filter="tf" class="filter-tab px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all">
+                صح وخطأ (47)
+            </button>
+            <button data-filter="mcq" class="filter-tab px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all">
+                اختيار من متعدد (<span id="count-mcq">0</span>)
+            </button>
+            <button data-filter="examples" class="filter-tab px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all">
+                مسائل عملية محلولة
+            </button>
+            <button data-filter="board" class="filter-tab px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all">
+                مسائل وشروحات السبورة (6)
+            </button>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container" class="space-y-4"></div>
+
+        <!-- Solved Practical Examples Section -->
+        <div id="examples-container" class="hidden space-y-4 animate-fade-in">
+            <!-- Example 1 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden" open>
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">1</span>
+                        الحد الأدنى لحجم العينة (صفحة 18)
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-2 text-slate-700 dark:text-slate-300">
+                    <p><strong>المثال:</strong> دراسة تأثير الفيتامينات في الجسم لدى الرياضيين، علماً بأن الانحراف المعياري <span class="math-ltr">σ = 10%</span> ومقدار الخطأ المسموح به <span class="math-ltr">E = 5%</span>. ما هو الحد الأدنى لحجم العينة؟</p>
+                    <div class="bg-slate-50 dark:bg-slate-800/70 p-4 rounded-xl font-mono text-center math-ltr text-indigo-700 dark:text-indigo-300">
+                        n = (Z² × σ²) / E² = (1.96² × 10²) / 5² = (3.84 × 100) / 25 = 15.36
+                    </div>
+                    <p><strong>القرار:</strong> العدد المطلوب هو <strong>16 شخص</strong> (يُقرب دائماً للأكبر لأنه لا يوجد كسور في عدد الأشخاص).</p>
+                </div>
+            </details>
+
+            <!-- Example 2 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">2</span>
+                        هامش خطأ المعاينة وفترة الثقة (صفحة 19 و 21)
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-2 text-slate-700 dark:text-slate-300">
+                    <p><strong>المثال:</strong> في دراسة عشوائية شملت <span class="math-ltr">n = 3500</span> شخصاً، أفاد <span class="math-ltr">60%</span> أن لعبتهم المفضلة هي كرة القدم.</p>
+                    <p><strong>أ) هامش خطأ المعاينة:</strong> <span class="math-ltr">± 1 / √n = ± 1 / √3500 ≈ ± 0.0169 = ± 1.69%</span></p>
+                    <p><strong>ب) الفترة الممكنة لنسبة المجتمع:</strong> <span class="math-ltr">60% ± 1.69% = [58.31%, 61.69%]</span></p>
+                    <hr class="border-slate-200 dark:border-slate-700 my-2">
+                    <p><strong>مثال آخر (n = 3400, p = 30%):</strong> هامش الخطأ <span class="math-ltr">± 1.714%</span>، والفترة الممكنة: <span class="math-ltr">[28.29%, 31.71%]</span>.</p>
+                </div>
+            </details>
+
+            <!-- Example 3 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">3</span>
+                        اختبار الفروض Z و T (صفحة 23–27)
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-3 text-slate-700 dark:text-slate-300">
+                    <div>
+                        <p class="font-bold text-indigo-700 dark:text-indigo-400">• مثال البيض (اختبار Z):</p>
+                        <p>عينة <span class="math-ltr">n=100</span>، متوسط العينة <span class="math-ltr">67</span>، انحراف معياري للمجتمع <span class="math-ltr">σ=1.6</span>، فرض العدم <span class="math-ltr">μ ≤ 65</span>.</p>
+                        <p><span class="math-ltr">Z_calc = (67 - 65) / (1.6 / √100) = 12.5</span>. وبما أن المحسوبة أكبر من الجدولية (<span class="math-ltr">1.645</span>)، <strong>نرفض فرض العدم</strong> ونقبل الفرض البديل.</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-indigo-700 dark:text-indigo-400">• مثال طول القامة (اختبار T لعينة واحدة):</p>
+                        <p>عينة <span class="math-ltr">n=20</span>، متوسط العينة <span class="math-ltr">172.63</span>، متوسط المجتمع <span class="math-ltr">170.45</span>، <span class="math-ltr">s=4.68</span>.</p>
+                        <p><span class="math-ltr">T_calc = 2.08</span> مقارنة بـ <span class="math-ltr">T_table = 2.093</span> ← بما أن المحسوبة أصغر من الجدولية، <strong>نقبل الفرض الصفري</strong> (لا توجد فروق جوهرية).</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-indigo-700 dark:text-indigo-400">• مثال السباحة / القدرة اللغوية (اختبار T لعينتين مستقلتين متساويتين):</p>
+                        <p>مجموعتان (<span class="math-ltr">n=15</span>)، <span class="math-ltr">F = 2.5 / 2.4 = 1.04 &lt; 2.35</span> (تجانس محقق)، <span class="math-ltr">T_calc = 5.071 &gt; 2.042</span> ← <strong>نقبل الفرض البديل</strong> (توجد فروق).</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-indigo-700 dark:text-indigo-400">• مثال قواعد البيانات (عينتين مستقلتين غير متساويتين):</p>
+                        <p><span class="math-ltr">n1=21, n2=18</span>، <span class="math-ltr">F = 25/16 = 1.56 &lt; 2.20</span>، <span class="math-ltr">|T_calc| = 5.07 &gt; 2.042</span> ← <strong>نقبل الفرض البديل</strong>.</p>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Example 4 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">4</span>
+                        الارتباط الجزئي والمتعدد وتوزيع برنوللي (صفحة 29–42)
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-2 text-slate-700 dark:text-slate-300">
+                    <p><strong>• الارتباط الجزئي <span class="math-ltr">r₁₂.₃</span> (صفحة 29):</strong> إذا كان <span class="math-ltr">r₁₂=0.78, r₁₃=0.52, r₂₃=0.31</span> ← <span class="math-ltr">r₁₂.₃ = 0.762</span>.</p>
+                    <p><strong>• الارتباط الجزئي <span class="math-ltr">r₁₃.₂</span> (صفحة 30):</strong> إذا كان <span class="math-ltr">r₁₂=0.85, r₁₃=0.42, r₂₃=0.35</span> ← <span class="math-ltr">r₁₃.₂ = 0.248</span>.</p>
+                    <p><strong>• الارتباط المتعدد <span class="math-ltr">r₁.₂₃</span> (صفحة 31):</strong> إذا كان <span class="math-ltr">r₁₂=0.85, r₁₃=0.35, r₂₃=0.21</span> ← <span class="math-ltr">r₁.₂₃ = 0.868</span>.</p>
+                    <p><strong>• توزيع برنوللي (صفحة 42):</strong> إذا كان <span class="math-ltr">p = 0.6</span> فإن <span class="math-ltr">q = 1 - p = 0.4</span>:</p>
+                    <p class="pr-4">- التوقع (الوسط الحسابي): <span class="math-ltr">E(X) = p = 0.6</span></p>
+                    <p class="pr-4">- التباين: <span class="math-ltr">V(X) = p × q = 0.6 × 0.4 = 0.24</span></p>
+                </div>
+            </details>
+        </div>
+
+        <!-- Board Explanations & Problems Section (From Whiteboard Images) -->
+        <div id="board-container" class="hidden space-y-4 animate-fade-in">
+            <!-- Board 1 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden" open>
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">سبورة 1</span>
+                        فضاء العينة (S) وقانون mⁿ
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-2 text-slate-700 dark:text-slate-300">
+                    <p><strong>القانون العام لعدد عناصر فضاء العينة:</strong> <span class="math-ltr font-bold text-indigo-700 dark:text-indigo-300">N(S) = mⁿ</span> حيث <span class="math-ltr">m</span> هو عدد الأوجه و <span class="math-ltr">n</span> هو عدد الرميات.</p>
+                    <ul class="list-disc list-inside space-y-1 pr-2">
+                        <li><strong>رمي حجر نرد مرة واحدة:</strong> <span class="math-ltr">6¹ = 6</span> عناصر ← <span class="math-ltr">S = {1, 2, 3, 4, 5, 6}</span></li>
+                        <li><strong>رمي حجر نرد مرتين:</strong> <span class="math-ltr">6² = 36</span> عنصراً (أزواج مرتبة من <span class="math-ltr">(1,1)</span> إلى <span class="math-ltr">(6,6)</span>)</li>
+                        <li><strong>رمي عملة معدنية مرة واحدة:</strong> <span class="math-ltr">2¹ = 2</span> ← <span class="math-ltr">S = {T, H}</span></li>
+                        <li><strong>رمي عملة معدنية مرتين:</strong> <span class="math-ltr">2² = 4</span> ← <span class="math-ltr">S = {(T,T), (T,H), (H,T), (H,H)}</span></li>
+                        <li><strong>رمي عملة معدنية 3 مرات:</strong> <span class="math-ltr">2³ = 8</span> عناصر.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <!-- Board 2 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">سبورة 2</span>
+                        خصائص الاحتمال ومثال الكرات والتوزيع الاحتمالي
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-3 text-slate-700 dark:text-slate-300">
+                    <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl font-bold text-center math-ltr text-indigo-700 dark:text-indigo-300">
+                        Σ P(x) = 1 &nbsp;&nbsp;|&nbsp;&nbsp; 0 ≤ P(x) ≤ 1
+                    </div>
+                    <p><strong>• مثال الكرات (إجمالي 12 كرة: 5 حمراء R، 3 خضراء G، 4 زرقاء B):</strong></p>
+                    <p class="pr-4 math-ltr">P(R) = 5/12 &nbsp;|&nbsp; P(G) = 3/12 &nbsp;|&nbsp; P(B) = 4/12 &nbsp;⇒&nbsp; المجموع = (5+3+4)/12 = 1</p>
+                    <p><strong>• مثال الأرقام (الزوجي والفردي):</strong> احتمال عدد زوجي <span class="math-ltr">{2,4,6}</span> = <span class="math-ltr">3/6</span>، واحتمال عدد فردي <span class="math-ltr">{1,3,5}</span> = <span class="math-ltr">3/6</span>.</p>
+                    <p><strong>• جدول التوزيع الاحتمالي عند رمي عملة معدنية 3 مرات:</strong></p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center text-xs border-collapse border border-slate-200 dark:border-slate-700 math-ltr">
+                            <thead class="bg-slate-100 dark:bg-slate-800">
+                                <tr>
+                                    <th class="border border-slate-200 dark:border-slate-700 p-2">X</th>
+                                    <th class="border border-slate-200 dark:border-slate-700 p-2">0</th>
+                                    <th class="border border-slate-200 dark:border-slate-700 p-2">1</th>
+                                    <th class="border border-slate-200 dark:border-slate-700 p-2">2</th>
+                                    <th class="border border-slate-200 dark:border-slate-700 p-2">3</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="border border-slate-200 dark:border-slate-700 p-2 font-bold">P(X)</td>
+                                    <td class="border border-slate-200 dark:border-slate-700 p-2">1/8</td>
+                                    <td class="border border-slate-200 dark:border-slate-700 p-2">3/8</td>
+                                    <td class="border border-slate-200 dark:border-slate-700 p-2">3/8</td>
+                                    <td class="border border-slate-200 dark:border-slate-700 p-2">1/8</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Board 3 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">سبورة 3</span>
+                        قوانين الاحتمالات ومثال الاحتمالات المجهولة
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-2 text-slate-700 dark:text-slate-300">
+                    <p><strong>• القوانين الأساسية:</strong></p>
+                    <ul class="list-disc list-inside space-y-1 pr-2">
+                        <li><strong>الاتحاد (أو):</strong> <span class="math-ltr">P(A ∪ B) = P(A) + P(B) - P(A ∩ B)</span></li>
+                        <li><strong>التقاطع (و):</strong> <span class="math-ltr">P(A ∩ B)</span></li>
+                        <li><strong>المكمل (عدم حدوث):</strong> <span class="math-ltr">P(A') = 1 - P(A)</span></li>
+                    </ul>
+                    <p><strong>• مثال البطاقات {4, 5, 6}:</strong> سحب بطاقتين مع الإرجاع (9 أزواج مرتبة)، وبتطبيق قانون الاتحاد: <span class="math-ltr">P(A ∪ B) = 4/9 + 3/9 - 2/9 = 5/9</span>.</p>
+                    <hr class="border-slate-200 dark:border-slate-700 my-2">
+                    <p><strong>• مثال إيجاد الاحتمالات المجهولة:</strong> إذا كان <span class="math-ltr">P(A) = 2P(B)</span> و <span class="math-ltr">P(C) = 3P(B)</span> ومجموعهم يساوي 1:</p>
+                    <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl font-mono text-center math-ltr text-indigo-700 dark:text-indigo-300">
+                        2P(B) + P(B) + 3P(B) = 1 ⇒ 6P(B) = 1 ⇒ P(B) = 1/6, P(A) = 2/6, P(C) = 3/6
+                    </div>
+                </div>
+            </details>
+
+            <!-- Board 4 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">سبورة 4</span>
+                        الاحتمال الشرطي P(A|B)
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-2 text-slate-700 dark:text-slate-300">
+                    <p><strong>القانون:</strong> <span class="math-ltr font-bold">P(A|B) = P(A ∩ B) / P(B)</span></p>
+                    <p><strong>المثال:</strong> من مجموعة الأرقام <span class="math-ltr">S = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}</span>، ما احتمال أن يقبل العدد القسمة على 3 (<span class="math-ltr">A</span>) بشرط أن يكون فردياً (<span class="math-ltr">B</span>)؟</p>
+                    <ul class="list-disc list-inside space-y-1 pr-2">
+                        <li><span class="math-ltr">A = {3, 6, 9} ⇒ P(A) = 3/10</span></li>
+                        <li><span class="math-ltr">B = {1, 3, 5, 7, 9} ⇒ P(B) = 5/10</span></li>
+                        <li><span class="math-ltr">A ∩ B = {3, 9} ⇒ P(A ∩ B) = 2/10</span></li>
+                    </ul>
+                    <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl font-mono text-center math-ltr text-indigo-700 dark:text-indigo-300">
+                        P(A|B) = (2/10) ÷ (5/10) = 2/5
+                    </div>
+                </div>
+            </details>
+
+            <!-- Board 5 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">سبورة 5</span>
+                        حساب التوقع (الوسط الحسابي) والتباين S²
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-2 text-slate-700 dark:text-slate-300">
+                    <p><strong>البيانات:</strong> <span class="math-ltr">S = {11, 12, 13, 12, 15, 17, 12, 15}</span> (العدد <span class="math-ltr">n = 8</span>)</p>
+                    <p><strong>1) الوسط الحسابي (التوقع μ أو x̄):</strong></p>
+                    <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl font-mono text-center math-ltr text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm">
+                        μ = Σ X · P(X) = 11(1/8) + 12(3/8) + 13(1/8) + 15(2/8) + 17(1/8) = 107/8 = 13.375
+                    </div>
+                    <p><strong>2) التباين (S²):</strong></p>
+                    <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl font-mono text-center math-ltr text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm">
+                        S² = Σ X² · P(X) - μ² = [11²(1/8) + 12²(3/8) + 13²(1/8) + 15²(2/8) + 17²(1/8)] - (13.375)²
+                    </div>
+                </div>
+            </details>
+
+            <!-- Board 6 -->
+            <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <summary class="flex items-center justify-between p-5 cursor-pointer font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 text-xs rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">سبورة 6</span>
+                        توزيع برنوللي (مثال p = 0.7)
+                    </span>
+                    <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </summary>
+                <div class="p-5 pt-0 border-t border-slate-100 dark:border-slate-800 text-sm leading-relaxed space-y-2 text-slate-700 dark:text-slate-300">
+                    <p><strong>القاعدة:</strong> <span class="math-ltr">p + q = 1</span>. بما أن <span class="math-ltr">p = 0.7</span> فإن <span class="math-ltr">q = 1 - 0.7 = 0.3</span>.</p>
+                    <ul class="list-disc list-inside space-y-1 pr-2">
+                        <li><strong>دالة الكتلة الاحتمالية:</strong> <span class="math-ltr">P(x) = pˣ · q¹⁻ˣ = (0.7)ˣ · (0.3)¹⁻ˣ</span></li>
+                        <li><strong>التوقع (الوسط الحسابي):</strong> <span class="math-ltr">μ = p = 0.7</span></li>
+                        <li><strong>التباين:</strong> <span class="math-ltr">V = p · q = 0.7 × 0.3 = 0.21</span></li>
+                    </ul>
+                </div>
+            </details>
+        </div>
+
+        <!-- Empty State (e.g. when reviewing mistakes with 0 mistakes) -->
+        <div id="empty-state" class="hidden text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-4xl mb-3">🎉</div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">لا توجد أخطاء لعرضها!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">أحسنت! لم تسجل أي إجابات خاطئة حتى الآن.</p>
+        </div>
+    </main>
+
+    <!-- Message Modal (No alert/confirm) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-6 shadow-xl text-center animate-fade-in">
+            <h3 id="modal-title" class="text-lg font-bold mb-2 text-slate-900 dark:text-white">تأكيد</h3>
+            <p id="modal-body" class="text-sm text-slate-600 dark:text-slate-300 mb-5"></p>
+            <div class="flex items-center justify-center gap-3">
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors">نعم، إعادة تعيين</button>
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Question Bank Data (All 47 T/F + Key MCQs from slides 9-17)
+        const questions = [
+            // --- 47 True / False Questions ---
+            { id: 1, type: 'tf', q: 'المدى هو أكبر قيمة - أصغر قيمة', answer: true, exp: 'تعريف صحيح؛ المدى يقيس الفرق بين أكبر قيمة وأصغر قيمة في البيانات.' },
+            { id: 2, type: 'tf', q: 'الوسط الحسابي هو مجموع البيانات', answer: false, exp: 'الوسط الحسابي هو مجموع البيانات مقسوماً على عددها.' },
+            { id: 3, type: 'tf', q: 'الوسيط للبيانات الغير مبوبة لا يشترط الترتيب', answer: false, exp: 'يشترط ترتيب البيانات تصاعدياً أو تنازلياً أولاً لإيجاد الوسيط.' },
+            { id: 4, type: 'tf', q: 'من مقاييس النزعة المركزية الانحراف المعياري', answer: false, exp: 'الانحراف المعياري من مقاييس التشتت وليس النزعة المركزية.' },
+            { id: 5, type: 'tf', q: 'من مقاييس التشتت الوسيط', answer: false, exp: 'الوسيط من مقاييس النزعة المركزية وليس التشتت.' },
+            { id: 6, type: 'tf', q: 'المنوال هو أكثر القيم تكراراً', answer: true, exp: 'المنوال هو القيمة الأكثر شيوعاً وتكراراً في مجموعة البيانات.' },
+            { id: 7, type: 'tf', q: 'برنامج SPSS يستخدم لحساب مقاييس النزعة المركزية', answer: true, exp: 'نعم، يستخدم SPSS لحساب مقاييس النزعة المركزية والتشتت والتحليل الإحصائي.' },
+            { id: 8, type: 'tf', q: 'الإحصاء تستخدم لتحديد المعلمة', answer: true, exp: 'الإحصاءة (المأخوذة من العينة) تُستخدم لتقدير وتحديد معلمة المجتمع.' },
+            { id: 9, type: 'tf', q: 'المعلمة تمثل الحقيقة الكاملة', answer: true, exp: 'المعلمة تصف خصائص المجتمع الإحصائي كله لذا تمثل الحقيقة الكاملة.' },
+            { id: 10, type: 'tf', q: 'التقدير بنقطة أكثر دقة من التقدير بفترة', answer: false, exp: 'التقدير بفترة أكثر دقة وموثوقية من التقدير بنقطة.' },
+            { id: 11, type: 'tf', q: 'حجم العينة يقل بزيادة التباين', answer: false, exp: 'حجم العينة يزيد بزيادة التباين (علاقة طردية).' },
+            { id: 12, type: 'tf', q: 'درجة الثقة تزيد من حجم العينة', answer: true, exp: 'كلما زادت درجة الثقة المطلوبة زاد حجم العينة اللازم للدراسة.' },
+            { id: 13, type: 'tf', q: 'كلما قل هامش خطأ المعاينة يقل حجم العينة', answer: false, exp: 'كلما قل هامش الخطأ المسموح به يزيد حجم العينة المطلوب (علاقة عكسية).' },
+            { id: 14, type: 'tf', q: 'الاختبارات المعلمية تتبع توزيع عشوائي', answer: false, exp: 'الاختبارات المعلمية تشترط أن تتبع البيانات التوزيع الطبيعي.' },
+            { id: 15, type: 'tf', q: 'الاختبارات اللامعلمية تتبع التوزيع الطبيعي', answer: false, exp: 'الاختبارات اللامعلمية لا تشترط التوزيع الطبيعي.' },
+            { id: 16, type: 'tf', q: 'توزيع Z يستخدم بمعلومية بيانات المجتمع', answer: true, exp: 'يستخدم توزيع Z عند معلومية الانحراف المعياري للمجتمع أو كبر حجم العينة.' },
+            { id: 17, type: 'tf', q: 'توزيع T يستخدم بمعلومية بيانات العينة', answer: true, exp: 'يستخدم توزيع T عندما يكون الانحراف المعياري للمجتمع مجهولاً ونعتمد على بيانات العينة.' },
+            { id: 18, type: 'tf', q: 'يتم رفض الفرض العدم إذا كانت T الجدولية أكبر من المحسوبة', answer: false, exp: 'يتم رفض فرض العدم إذا كانت القيمة المحسوبة أكبر من الجدولية.' },
+            { id: 19, type: 'tf', q: 'يتم رفض الفرض العدم إذا كانت Z الجدولية أكبر من المحسوبة', answer: false, exp: 'يتم رفض فرض العدم إذا كانت Z المحسوبة أكبر من الجدولية.' },
+            { id: 20, type: 'tf', q: 'اختبار كاي يتبع الاختبارات المعلمية', answer: false, exp: 'اختبار مربع كاي يتبع الاختبارات اللامعلمية.' },
+            { id: 21, type: 'tf', q: 'اختبار كاي يستنتج وجود فروق جوهرية من عدمه', answer: true, exp: 'نعم، يستخدم لاختبار وجود فروق جوهرية أو علاقة بين متغيرات نوعية.' },
+            { id: 22, type: 'tf', q: 'يتم دراسة الفرض البديل في الاختبار', answer: false, exp: 'في الاختبار الإحصائي يتم اختبار فرض العدم (H₀) لقبوله أو رفضه.' },
+            { id: 23, type: 'tf', q: 'الانحراف المعياري يكافئ التباين', answer: false, exp: 'الانحراف المعياري هو الجذر التربيعي للتباين.' },
+            { id: 24, type: 'tf', q: 'الرقم القياسي باستخدام سنة الأساس هو لاسبير', answer: true, exp: 'لاسبير يعتمد على كميات سنة الأساس كأوزان.' },
+            { id: 25, type: 'tf', q: 'الرقم القياسي باستخدام سنة المقارنة هو باش', answer: true, exp: 'باش يعتمد على كميات سنة المقارنة كأوزان.' },
+            { id: 26, type: 'tf', q: 'الرقم القياسي الأمثل هو فيشر', answer: true, exp: 'رقم فيشر الأمثل هو المتوسط الهندسي لرقمي لاسبير وباش.' },
+            { id: 27, type: 'tf', q: 'تتراوح قيمة معامل الارتباط بين 0 و 1', answer: false, exp: 'تتراوح قيمة معامل الارتباط بين -1 و +1.' },
+            { id: 28, type: 'tf', q: 'تتراوح قيمة معامل الارتباط بين +1 و -1', answer: true, exp: 'القيمة العظمى للارتباط الطردي التام +1 والعكسي التام -1.' },
+            { id: 29, type: 'tf', q: 'تعتبر دراسة الانحدار تطبيق مباشر على مقاييس النزعة المركزية', answer: false, exp: 'دراسة الانحدار تطبيق مباشر على الارتباط.' },
+            { id: 30, type: 'tf', q: 'دراسة السلاسل الزمنية تطبيق مباشر على الانحدار', answer: true, exp: 'السلاسل الزمنية تستخدم معادلة الانحدار للتنبؤ بالقيم المستقبلية.' },
+            { id: 31, type: 'tf', q: 'عدد فضاء العينة عند رمي حجر نرد مرة واحدة = 12', answer: false, exp: 'حجر النرد له 6 أوجه، لذا فضاء العينة يساوي 6.' },
+            { id: 32, type: 'tf', q: 'عدد فضاء العينة عند رمي حجر نرد مرة واحدة = 6', answer: true, exp: 'فضاء العينة هو {1, 2, 3, 4, 5, 6} وعدده 6.' },
+            { id: 33, type: 'tf', q: 'عند إلقاء قطعة معدنية مرتين يكون فضاء العينة = 4', answer: true, exp: '2² = 4 نتائج ممكنة.' },
+            { id: 34, type: 'tf', q: 'عند إلقاء قطعة معدنية ثلاث مرات يكون فضاء العينة = 8', answer: true, exp: '2³ = 8 نتائج ممكنة.' },
+            { id: 35, type: 'tf', q: 'إذا كانت R = 0 يكون الارتباط طردي', answer: false, exp: 'إذا كانت R = 0 فهذا يعني انعدام الارتباط (لا يوجد ارتباط).' },
+            { id: 36, type: 'tf', q: 'إذا كانت R = 1 يكون الارتباط عكسي', answer: false, exp: 'إذا كانت R = +1 يكون الارتباط طردياً تاماً.' },
+            { id: 37, type: 'tf', q: 'إذا كانت R = 0.8 يكون الارتباط قوي', answer: true, exp: 'القيمة 0.8 تدل على ارتباط طردي قوي.' },
+            { id: 38, type: 'tf', q: 'معامل الارتباط الكلي (المتعدد) يشترط أن يكون قيمة موجبة', answer: true, exp: 'معامل الارتباط المتعدد يأخذ جذراً تربيعياً لقيمة موجبة لذا يكون دائماً موجباً بين 0 و 1.' },
+            { id: 39, type: 'tf', q: 'الانحدار المتعدد يشترط أكثر من متغير مستقل', answer: true, exp: 'يُستخدم الانحدار المتعدد عند وجود متغيرين مستقلين أو أكثر.' },
+            { id: 40, type: 'tf', q: 'الانحدار الخطي البسيط يشترط متغير واحد مستقل', answer: true, exp: 'في الانحدار الخطي البسيط يوجد متغير مستقل واحد ومتغير تابع واحد.' },
+            { id: 41, type: 'tf', q: 'إذا كان الوسط = الوسيط = المنوال يكون التوزيع طبيعي', answer: true, exp: 'تساوي المقاييس الثلاثة من أهم خصائص التوزيع الطبيعي المتماثل.' },
+            { id: 42, type: 'tf', q: 'في توزيع برنوللي إذا كانت P = 0.5 فإن Q = 1.5', answer: false, exp: 'Q = 1 - P = 1 - 0.5 = 0.5.' },
+            { id: 43, type: 'tf', q: 'في توزيع برنوللي إذا كانت P = 0.3 فإن Q = 0.7', answer: true, exp: 'Q = 1 - 0.3 = 0.7.' },
+            { id: 44, type: 'tf', q: 'في توزيع برنوللي التباين = الوسط الحسابي', answer: false, exp: 'الوسط = p بينما التباين = pq، فهما غير متساويين.' },
+            { id: 45, type: 'tf', q: 'يمكن أن يتواجد الارتباط التام بشكل سهل في الواقع', answer: false, exp: 'الارتباط التام (+1 أو -1) نادر جداً ويصعب وجوده في الواقع العملي.' },
+            { id: 46, type: 'tf', q: 'برنامج SPSS يستخدم لحساب مقاييس التشتت', answer: true, exp: 'نعم، يوفر SPSS حسابات التباين والانحراف المعياري والمدى وغيرها.' },
+            { id: 47, type: 'tf', q: 'برنامج SPSS يستخدم لحساب مقاييس النزعة المركزية', answer: true, exp: 'نعم، يقوم SPSS بحساب الوسط والوسيط والمنوال بسهولة.' },
+
+            // --- Multiple Choice Questions (Slides 9-17) ---
+            {
+                id: 101, type: 'mcq',
+                q: 'إذا كانت درجات الطلاب في اللغة العربية هي: (14, 27, 15, 12, 20, 14, 23). فإن الوسط الحسابي يساوي:',
+                options: ['12', '17.86', '20', 'غير ذلك'],
+                answer: 1,
+                exp: 'مجموع القيم = 14+27+15+12+20+14+23 = 125. عدد القيم = 7. الوسط الحسابي = 125 ÷ 7 = 17.86.'
+            },
+            {
+                id: 102, type: 'mcq',
+                q: 'من نفس البيانات السابقة (14, 27, 15, 12, 20, 14, 23). فإن الوسيط هو:',
+                options: ['12', '15', '20', 'غير ذلك'],
+                answer: 1,
+                exp: 'بعد الترتيب: 12, 14, 14, 15, 20, 23, 27. القيمة التي تتوسط البيانات هي 15.'
+            },
+            {
+                id: 103, type: 'mcq',
+                q: 'من نفس البيانات السابقة (14, 27, 15, 12, 20, 14, 23). فإن المنوال هو:',
+                options: ['12', '14', '20', 'غير ذلك'],
+                answer: 1,
+                exp: 'القيمة الأكثر تكراراً هي 14 (تكررت مرتين).'
+            },
+            {
+                id: 104, type: 'mcq',
+                q: 'إذا كانت ΣP₁Q₀=170, ΣP₀Q₀=150, ΣP₁Q₁=270, ΣP₀Q₁=220. فإن الرقم القياسي باستخدام سنة الأساس (لاسبير) يساوي:',
+                options: ['113.33', '122.73', '117.93', 'غير ذلك'],
+                answer: 0,
+                exp: 'لاسبير = (ΣP₁Q₀ / ΣP₀Q₀) × 100 = (170 / 150) × 100 = 113.33.'
+            },
+            {
+                id: 105, type: 'mcq',
+                q: 'من نفس بيانات الأرقام القياسية السابقة، الرقم القياسي الأمثل للأسعار (فيشر) يساوي:',
+                options: ['113.33', '122.73', '117.93', 'غير ذلك'],
+                answer: 2,
+                exp: 'باش = (270/220)×100 = 122.73. فيشر = √(113.33 × 122.73) = 117.93.'
+            },
+            {
+                id: 106, type: 'mcq',
+                q: 'دلالة الرقم القياسي الأمثل للأسعار (117.93) هي:',
+                options: ['ثبات في الأسعار', 'زيادة في الأسعار', 'انخفاض في الأسعار', 'لا توجد دلالة'],
+                answer: 1,
+                exp: 'بما أن الرقم القياسي أكبر من 100، فهذا يدل على زيادة في الأسعار بنسبة 17.93%.'
+            },
+            {
+                id: 107, type: 'mcq',
+                q: 'إذا كانت N=6, Σxy=19, Σx=10, Σy=9, Σx²=20, Σy²=21. فإن معامل ارتباط بيرسون يساوي:',
+                options: ['0.4', '0.6', '0.8', 'غير ذلك'],
+                answer: 2,
+                exp: 'حسب حل المحاضرة (صفحة 28): r = 0.8.'
+            },
+            {
+                id: 108, type: 'mcq',
+                q: 'دلالة معامل ارتباط بيرسون (r = 0.8) هي:',
+                options: ['طردي قوي', 'عكسي قوي', 'طردي ضعيف', 'منعدم'],
+                answer: 0,
+                exp: 'الإشارة موجبة (طردي) والقيمة 0.8 قريبة من 1 (قوي).'
+            },
+            {
+                id: 109, type: 'mcq',
+                q: 'إذا كانت Σx=16, Σy=280, n=4, Σxy=1220, Σx²=74. فإن معامل انحدار Y على X (قيمة b) يساوي:',
+                options: ['5', '10', '30', 'غير ذلك'],
+                answer: 1,
+                exp: 'b = (4×1220 - 16×280) / (4×74 - 16²) = (4880 - 4480) / (296 - 256) = 400 / 40 = 10.'
+            },
+            {
+                id: 110, type: 'mcq',
+                q: 'من نفس بيانات الانحدار السابقة، الجزء المقطوع من محور Y (قيمة a) يساوي:',
+                options: ['10', '20', '30', 'غير ذلك'],
+                answer: 2,
+                exp: 'x̄ = 16/4 = 4، ȳ = 280/4 = 70. إذن a = ȳ - b x̄ = 70 - (10×4) = 30.'
+            },
+            {
+                id: 111, type: 'mcq',
+                q: 'في التوزيع الاحتمالي: P(X) = [1/8, k, 3/8, 1/8]. قيمة k تساوي:',
+                options: ['2/8', '3/8', '4/8', 'غير ذلك'],
+                answer: 1,
+                exp: 'مجموع الاحتمالات = 1، إذن k = 1 - (1/8 + 3/8 + 1/8) = 1 - 5/8 = 3/8.'
+            },
+            {
+                id: 112, type: 'mcq',
+                q: 'في التوزيع الاحتمالي: P(X) = [2/11, 3/11, k, 3/11]. قيمة k تساوي:',
+                options: ['2/11', '3/11', '4/11', 'غير ذلك'],
+                answer: 1,
+                exp: 'k = 1 - (2/11 + 3/11 + 3/11) = 1 - 8/11 = 3/11.'
+            },
+            {
+                id: 113, type: 'mcq',
+                q: 'في التوزيع الاحتمالي: P(X) = [0.16, 0.4, k, 0.3]. قيمة k تساوي:',
+                options: ['0.14', '0.16', '0.24', 'غير ذلك'],
+                answer: 0,
+                exp: 'k = 1 - (0.16 + 0.40 + 0.30) = 1 - 0.86 = 0.14.'
+            },
+            {
+                id: 114, type: 'mcq',
+                q: 'في التوزيع الاحتمالي: P(X) = [0.25, 0.21, 0.43, k]. قيمة k تساوي:',
+                options: ['0.10', '0.11', '0.12', 'غير ذلك'],
+                answer: 1,
+                exp: 'k = 1 - (0.25 + 0.21 + 0.43) = 1 - 0.89 = 0.11.'
+            }
+        ];
+
+        // App State
+        let state = {
+            mode: 'practice', // 'practice' | 'exam'
+            filter: 'all',    // 'all' | 'tf' | 'mcq' | 'examples' | 'mistakes'
+            answers: {},      // { questionId: userAnswer }
+            examSubmitted: false
+        };
+
+        // DOM Elements
+        const container = document.getElementById('questions-container');
+        const examplesContainer = document.getElementById('examples-container');
+        const boardContainer = document.getElementById('board-container');
+        const emptyState = document.getElementById('empty-state');
+        const scoreCorrectEl = document.getElementById('score-correct');
+        const scoreWrongEl = document.getElementById('score-wrong');
+        const scoreAnsweredEl = document.getElementById('score-answered');
+        const scoreTotalEl = document.getElementById('score-total');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const mistakesBadge = document.getElementById('mistakes-badge');
+        const btnSubmitExam = document.getElementById('btn-submit-exam');
+        const examResultBanner = document.getElementById('exam-result-banner');
+
+        // Init counts
+        document.getElementById('count-all').textContent = questions.length;
+        document.getElementById('count-mcq').textContent = questions.filter(q => q.type === 'mcq').length;
+        scoreTotalEl.textContent = questions.length;
+
+        // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // Mode switcher
+        const modePracticeBtn = document.getElementById('mode-practice');
+        const modeExamBtn = document.getElementById('mode-exam');
+
+        function setMode(newMode) {
+            state.mode = newMode;
+            state.examSubmitted = false;
+            examResultBanner.classList.add('hidden');
+
+            if (newMode === 'practice') {
+                modePracticeBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+                modeExamBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                btnSubmitExam.classList.add('hidden');
+            } else {
+                modeExamBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+                modePracticeBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                btnSubmitExam.classList.remove('hidden');
+            }
+            render();
+        }
+
+        modePracticeBtn.addEventListener('click', () => setMode('practice'));
+        modeExamBtn.addEventListener('click', () => setMode('exam'));
+
+        // Submit Exam
+        btnSubmitExam.addEventListener('click', () => {
+            state.examSubmitted = true;
+            const { correct, total } = getStats();
+            const percent = Math.round((correct / total) * 100);
+            document.getElementById('exam-result-percent').textContent = percent + '%';
+            document.getElementById('exam-result-summary').textContent = `أجبت إجابة صحيحة على ${correct} من أصل ${total} سؤالاً.`;
+            examResultBanner.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        });
+
+        // Filter Tabs
+        document.querySelectorAll('.filter-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.filter = btn.dataset.filter;
+                updateTabStyles();
+                render();
+            });
+        });
+
+        // Review Mistakes button
+        document.getElementById('btn-review-mistakes').addEventListener('click', () => {
+            state.filter = 'mistakes';
+            updateTabStyles();
+            render();
+        });
+
+        function updateTabStyles() {
+            document.querySelectorAll('.filter-tab').forEach(b => {
+                if (b.dataset.filter === state.filter) {
+                    b.className = 'filter-tab active px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm transition-all';
+                } else {
+                    b.className = 'filter-tab px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all';
+                }
+            });
+        }
+
+        // Reset modal
+        const modal = document.getElementById('custom-modal');
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            document.getElementById('modal-title').textContent = 'إعادة تعيين الإجابات';
+            document.getElementById('modal-body').textContent = 'هل أنت متأكد من مسح جميع إجاباتك والبدء من جديد؟';
+            modal.classList.remove('hidden');
+        });
+        document.getElementById('modal-cancel').addEventListener('click', () => modal.classList.add('hidden'));
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+            state.answers = {};
+            state.examSubmitted = false;
+            examResultBanner.classList.add('hidden');
+            modal.classList.add('hidden');
+            if (state.filter === 'mistakes') state.filter = 'all';
+            updateTabStyles();
+            render();
+        });
+
+        // Calculate stats
+        function getStats() {
+            let correct = 0;
+            let wrong = 0;
+            let answered = Object.keys(state.answers).length;
+            for (const [id, ans] of Object.entries(state.answers)) {
+                const q = questions.find(item => item.id === Number(id));
+                if (q) {
+                    if (ans === q.answer) correct++;
+                    else wrong++;
+                }
+            }
+            return { correct, wrong, answered, total: questions.length };
+        }
+
+        function updateHeaderStats() {
+            const { correct, wrong, answered, total } = getStats();
+            const showResults = state.mode === 'practice' || state.examSubmitted;
+
+            scoreCorrectEl.textContent = showResults ? correct : '—';
+            scoreWrongEl.textContent = showResults ? wrong : '—';
+            scoreAnsweredEl.textContent = answered;
+            mistakesBadge.textContent = showResults ? wrong : '0';
+
+            const pct = Math.round((answered / total) * 100);
+            progressBar.style.width = pct + '%';
+            progressText.textContent = pct + '%';
+        }
+
+        // Handle answer click
+        window.selectAnswer = function(qId, value) {
+            state.answers[qId] = value;
+            updateHeaderStats();
+            render();
+        };
+
+        // Main Render
+        function render() {
+            updateHeaderStats();
+
+            if (state.filter === 'examples') {
+                container.classList.add('hidden');
+                boardContainer.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                examplesContainer.classList.remove('hidden');
+                return;
+            }
+
+            if (state.filter === 'board') {
+                container.classList.add('hidden');
+                examplesContainer.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                boardContainer.classList.remove('hidden');
+                return;
+            }
+
+            examplesContainer.classList.add('hidden');
+            boardContainer.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            const showFeedback = state.mode === 'practice' || state.examSubmitted;
+
+            let filtered = questions;
+            if (state.filter === 'tf') {
+                filtered = questions.filter(q => q.type === 'tf');
+            } else if (state.filter === 'mcq') {
+                filtered = questions.filter(q => q.type === 'mcq');
+            } else if (state.filter === 'mistakes') {
+                filtered = questions.filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.answer);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            container.innerHTML = filtered.map((q, index) => {
+                const userAns = state.answers[q.id];
+                const isAnswered = userAns !== undefined;
+                const isCorrect = isAnswered && userAns === q.answer;
+
+                let cardBorder = 'border-slate-200 dark:border-slate-800';
+                if (isAnswered && showFeedback) {
+                    cardBorder = isCorrect
+                        ? 'border-emerald-400 dark:border-emerald-600'
+                        : 'border-rose-400 dark:border-rose-600';
+                }
+
+                const badgeText = q.type === 'tf' ? `صح / خطأ #${q.id}` : `اختيار من متعدد #${index + 1}`;
+                const badgeColor = q.type === 'tf'
+                    ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
+                    : 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300';
+
+                let optionsHtml = '';
+                if (q.type === 'tf') {
+                    const trueSelected = userAns === true;
+                    const falseSelected = userAns === false;
+
+                    const getBtnClass = (btnVal, isSel) => {
+                        let base = 'flex-1 py-2.5 px-4 rounded-xl font-bold text-sm border transition-all flex items-center justify-center gap-2 ';
+                        if (!isAnswered) {
+                            return base + 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-700 dark:text-slate-200';
+                        }
+                        if (!showFeedback) {
+                            return base + (isSel
+                                ? 'bg-indigo-600 text-white border-indigo-600'
+                                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400');
+                        }
+                        if (btnVal === q.answer) {
+                            return base + 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-700 dark:text-emerald-300';
+                        }
+                        if (isSel && btnVal !== q.answer) {
+                            return base + 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-700 dark:text-rose-300';
+                        }
+                        return base + 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500';
+                    };
+
+                    optionsHtml = `
+                        <div class="flex items-center gap-3 mt-4">
+                            <button onclick="selectAnswer(${q.id}, true)" class="${getBtnClass(true, trueSelected)}">
+                                <span>✓</span> صح
+                            </button>
+                            <button onclick="selectAnswer(${q.id}, false)" class="${getBtnClass(false, falseSelected)}">
+                                <span>✗</span> خطأ
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    const letters = ['أ', 'ب', 'ج', 'د'];
+                    optionsHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">` +
+                        q.options.map((opt, idx) => {
+                            const isSel = userAns === idx;
+                            let cls = 'text-right py-2.5 px-4 rounded-xl text-sm font-semibold border transition-all flex items-center gap-2.5 ';
+                            if (!isAnswered) {
+                                cls += 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-700 dark:text-slate-200';
+                            } else if (!showFeedback) {
+                                cls += isSel
+                                    ? 'bg-indigo-600 text-white border-indigo-600'
+                                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400';
+                            } else if (idx === q.answer) {
+                                cls += 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-700 dark:text-emerald-300';
+                            } else if (isSel && idx !== q.answer) {
+                                cls += 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-700 dark:text-rose-300';
+                            } else {
+                                cls += 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500';
+                            }
+                            return `<button onclick="selectAnswer(${q.id}, ${idx})" class="${cls}">
+                                <span class="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-900/50 flex items-center justify-center text-xs font-bold shrink-0 text-slate-700 dark:text-slate-300">${letters[idx]}</span>
+                                <span class="math-ltr">${opt}</span>
+                            </button>`;
+                        }).join('') + `</div>`;
+                }
+
+                const explanationHtml = (isAnswered && showFeedback) ? `
+                    <div class="mt-4 p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${isCorrect ? 'bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50/70 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200'} animate-fade-in">
+                        <strong>${isCorrect ? 'إجابة صحيحة! ' : 'إجابة خاطئة! '}</strong>${q.exp}
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border ${cardBorder} p-5 shadow-sm transition-all">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColor}">${badgeText}</span>
+                            ${isAnswered && showFeedback ? (
+                                isCorrect
+                                    ? '<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">✓ صحيح</span>'
+                                    : '<span class="text-xs font-bold text-rose-600 dark:text-rose-400">✗ خطأ</span>'
+                            ) : ''}
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white leading-relaxed">${q.q}</h3>
+                        ${optionsHtml}
+                        ${explanationHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
